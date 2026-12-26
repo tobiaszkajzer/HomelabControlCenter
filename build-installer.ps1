@@ -8,7 +8,12 @@ $root = $PSScriptRoot
 $project = Join-Path $root "HomelabControlCenter\HomelabControlCenter.csproj"
 $publishDirectory = Join-Path $root "HomelabControlCenter\bin\Release\net10.0-windows\win-x64\publish"
 $installerScript = Join-Path $root "installer\HomelabControlCenter.iss"
-$setupPath = Join-Path $root "artifacts\installer\HomelabControlCenter-v1.1.1-win-x64-Setup.exe"
+[xml]$projectXml = Get-Content -Path $project -Raw
+$appVersion = ($projectXml.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1).Trim()
+if (-not $appVersion) {
+    throw "Could not read <Version> from '$project'."
+}
+$setupPath = Join-Path $root "artifacts\installer\HomelabControlCenter-v$appVersion-win-x64-Setup.exe"
 
 if (-not $SkipPublish) {
     Write-Host "Publishing Homelab Control Center (Release, win-x64)..." -ForegroundColor Cyan
