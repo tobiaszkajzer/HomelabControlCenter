@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
@@ -37,6 +38,7 @@ public sealed class MobileApiService : IAsyncDisposable
     private X509Certificate2? _certificate;
     private string? _pairingToken;
     private DateTimeOffset _pairingExpiresAt;
+    private DateTimeOffset _lastSeenPersistedAt = DateTimeOffset.MinValue;
     private List<PairedMobileDevice> _devices = new();
 
     public MobileApiService(
@@ -56,7 +58,15 @@ public sealed class MobileApiService : IAsyncDisposable
         ? string.Empty
         : Convert.ToHexString(SHA256.HashData(_certificate.Export(X509ContentType.Cert)));
     public DateTimeOffset PairingExpiresAt => _pairingExpiresAt;
-    public IReadOnlyList<PairedMobileDevice> Devices => _devices.ToList();
+    public DateTimeOffset? CertificateExpiresAt => _certificate?.NotAfter;
+    public IReadOnlyList<PairedMobileDevice> Devices
+    {
+        get
+        {
+            lock (_sync)
+                return _devices.ToList();
+        }
+    }
 
     public event Action? DevicesChanged;
 
@@ -80,7 +90,9 @@ public sealed class MobileApiService : IAsyncDisposable
         Port = port;
         HostAddress = advertisedAddress.ToString();
         _certificate = GetOrCreateCertificate(advertisedAddress);
-        _devices = await LoadDevicesAsync(cancellationToken);
+        var loadedDevices = await LoadDevicesAsync(cancellationToken);
+        lock (_sync)
+            _devices = loadedDevices;
 
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -115,16 +127,21 @@ public sealed class MobileApiService : IAsyncDisposable
         application.MapGet("/api/v1/events", (HttpRequest request) =>
             AuthorizeResponse(request, () => Results.Json(new { events = _events() })));
         application.MapGet("/api/v1/devices", (HttpRequest request) =>
-            AuthorizeResponse(request, () => Results.Json(new
+            AuthorizeResponse(request, () =>
             {
-                devices = _devices.Select(device => new
+                object snapshot;
+                lock (_sync)
                 {
-                    device.Id,
-                    device.Name,
-                    device.PairedAt,
-                    device.LastSeenAt
-                })
-            })));
+                    snapshot = _devices.Select(device => new
+                    {
+                        device.Id,
+                        device.Name,
+                        device.PairedAt,
+                        device.LastSeenAt
+                    }).ToList();
+                }
+                return Results.Json(new { devices = snapshot });
+            }));
         application.MapDelete("/api/v1/devices/{id}", async (HttpRequest request, string id) =>
         {
             return await AuthorizeAsync(request, async device =>
@@ -182,7 +199,8 @@ public sealed class MobileApiService : IAsyncDisposable
             Port = Port,
             Tls = true,
             Token = _pairingToken,
-            Fingerprint = CertificateFingerprint
+            Fingerprint = CertificateFingerprint,
+            ExpiresAt = _pairingExpiresAt.ToString("O")
         };
     }
 
@@ -230,7 +248,6 @@ public sealed class MobileApiService : IAsyncDisposable
             return Results.Json(new { error = "Token parowania jest nieprawidłowy lub wygasł." }, statusCode: 401);
         }
 
-        _pairingToken = null;
         string accessToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
             .Replace('+', '-').Replace('/', '_').TrimEnd('=');
         var device = new PairedMobileDevice
@@ -241,8 +258,21 @@ public sealed class MobileApiService : IAsyncDisposable
             PairedAt = DateTimeOffset.UtcNow,
             LastSeenAt = DateTimeOffset.UtcNow
         };
-        _devices.Add(device);
-        await SaveDevicesAsync();
+        lock (_sync)
+            _devices.Add(device);
+        try
+        {
+            await SaveDevicesAsync();
+        }
+        catch
+        {
+            lock (_sync)
+                _devices.Remove(device);
+            throw;
+        }
+
+        // Unieważnij token dopiero po udanym zapisie urządzenia na dysk.
+        _pairingToken = null;
         DevicesChanged?.Invoke();
 
         return Results.Json(new
@@ -272,16 +302,29 @@ public sealed class MobileApiService : IAsyncDisposable
         lock (_sync)
             _webSockets.Add(socket);
 
-        var buffer = new byte[2];
-        while (socket.State == WebSocketState.Open)
+        var buffer = new byte[1024];
+        try
         {
-            var result = await socket.ReceiveAsync(buffer, context.RequestAborted);
-            if (result.MessageType == WebSocketMessageType.Close)
-                break;
+            while (socket.State == WebSocketState.Open && !context.RequestAborted.IsCancellationRequested)
+            {
+                var result = await socket.ReceiveAsync(buffer, context.RequestAborted);
+                if (result.MessageType == WebSocketMessageType.Close)
+                    break;
+            }
         }
-
-        lock (_sync)
-            _webSockets.Remove(socket);
+        catch (WebSocketException)
+        {
+            // Klient rozłączył się bez ramki zamknięcia.
+        }
+        catch (OperationCanceledException)
+        {
+            // Zamknięcie serwera lub przerwane żądanie.
+        }
+        finally
+        {
+            lock (_sync)
+                _webSockets.Remove(socket);
+        }
     }
 
     private IResult AuthorizeResponse(HttpRequest request, Func<IResult> action)
@@ -309,23 +352,49 @@ public sealed class MobileApiService : IAsyncDisposable
             return false;
 
         string hash = HashToken(header[prefix.Length..].Trim());
-        device = _devices.FirstOrDefault(candidate =>
-            candidate.TokenHash != null &&
-            CryptographicOperations.FixedTimeEquals(
-                Convert.FromHexString(candidate.TokenHash),
-                Convert.FromHexString(hash)));
-        if (device == null)
-            return false;
+        byte[] hashBytes = Convert.FromHexString(hash);
+        bool shouldPersistLastSeen = false;
+        lock (_sync)
+        {
+            device = _devices.FirstOrDefault(candidate =>
+                !string.IsNullOrWhiteSpace(candidate.TokenHash) &&
+                CryptographicOperations.FixedTimeEquals(
+                    Convert.FromHexString(candidate.TokenHash),
+                    hashBytes));
+            if (device == null)
+                return false;
 
-        device.LastSeenAt = DateTimeOffset.UtcNow;
+            device.LastSeenAt = DateTimeOffset.UtcNow;
+            if ((device.LastSeenAt - _lastSeenPersistedAt) >= TimeSpan.FromSeconds(60))
+            {
+                _lastSeenPersistedAt = device.LastSeenAt;
+                shouldPersistLastSeen = true;
+            }
+        }
+        if (shouldPersistLastSeen)
+            _ = SaveDevicesSafelyAsync();
         return true;
     }
 
     private async Task RevokeDeviceInternalAsync(string deviceId)
     {
-        int removed = _devices.RemoveAll(device => string.Equals(device.Id, deviceId, StringComparison.Ordinal));
+        int removed;
+        lock (_sync)
+            removed = _devices.RemoveAll(device => string.Equals(device.Id, deviceId, StringComparison.Ordinal));
         if (removed > 0)
             await SaveDevicesAsync();
+    }
+
+    private async Task SaveDevicesSafelyAsync()
+    {
+        try
+        {
+            await SaveDevicesAsync();
+        }
+        catch
+        {
+            // Zapis znacznika LastSeenAt nie powinien przerywać obsługi żądania API.
+        }
     }
 
     private static string HashToken(string token) =>
@@ -397,14 +466,40 @@ public sealed class MobileApiService : IAsyncDisposable
         var extension = certificate.Extensions
             .OfType<X509Extension>()
             .FirstOrDefault(item => item.Oid?.Value == "2.5.29.17");
-        return extension != null &&
-            extension.Format(true).Contains(address.ToString(), StringComparison.Ordinal);
+        if (extension == null)
+            return false;
+
+        string target = Regex.Escape(address.ToString());
+        string formatted = extension.Format(true);
+        // Wymagaj dokładnej granicy adresu IP (aby 192.168.1.1 nie pasowało do 192.168.1.10).
+        return Regex.IsMatch(
+            formatted,
+            $@"(?:IP Address|Adres IP)\s*[:=]\s*{target}(?![0-9.])",
+            RegexOptions.IgnoreCase);
     }
 
-    public string GetDiagnostics() =>
-        IsRunning
-            ? $"HTTPS aktywny: https://{HostAddress}:{Port}; SHA-256 certyfikatu: {CertificateFingerprint}"
-            : "Serwer mobilny zatrzymany.";
+    public string GetDiagnostics()
+    {
+        if (!IsRunning)
+            return $"Serwer mobilny zatrzymany.\nWskazówka: po uruchomieniu sprawdź zaporę Windows (profil Private, TCP {Port}).";
+
+        int deviceCount;
+        lock (_sync)
+            deviceCount = _devices.Count;
+
+        string expiry = _certificate == null
+            ? "brak"
+            : $"{_certificate.NotAfter:yyyy-MM-dd}";
+        return string.Join("\n", new[]
+        {
+            $"Status: AKTYWNY (HTTPS / TLS)",
+            $"Adres API: https://{HostAddress}:{Port}/api/v1",
+            $"Ważność certyfikatu do: {expiry}",
+            $"SHA-256 certyfikatu: {CertificateFingerprint}",
+            $"Sparowane urządzenia: {deviceCount}",
+            $"Zapora Windows: wymagany ruch przychodzący TCP {Port} (profil Private)"
+        });
+    }
 
     private static string DevicesPath => Path.Combine(
         ConfigurationStore.DataDirectory, "mobile-devices.json");
@@ -421,10 +516,14 @@ public sealed class MobileApiService : IAsyncDisposable
 
     private async Task SaveDevicesAsync()
     {
+        List<PairedMobileDevice> snapshot;
+        lock (_sync)
+            snapshot = _devices.ToList();
+
         Directory.CreateDirectory(ConfigurationStore.DataDirectory);
         string tempPath = DevicesPath + ".tmp";
         await using (var stream = File.Create(tempPath))
-            await JsonSerializer.SerializeAsync(stream, _devices, JsonOptions);
+            await JsonSerializer.SerializeAsync(stream, snapshot, JsonOptions);
         File.Move(tempPath, DevicesPath, true);
     }
 
@@ -456,6 +555,7 @@ public sealed class MobilePairingPayload
     public bool Tls { get; set; }
     public string Token { get; set; } = string.Empty;
     public string Fingerprint { get; set; } = string.Empty;
+    public string? ExpiresAt { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore]
     public string Json => JsonSerializer.Serialize(this, new JsonSerializerOptions

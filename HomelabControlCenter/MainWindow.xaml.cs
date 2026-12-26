@@ -368,7 +368,10 @@ namespace HomelabControlCenter
 
             await _mobileApi.StartAsync(port, localAddress);
             TxtMobileServerStatus.Text = $"Uruchomiony • https://{localAddress}:{port}";
-            TxtMobileServerStatus.Foreground = Brushes.LimeGreen;
+            TxtMobileServerStatus.Foreground = (Brush)FindResource("StatusOnline");
+            SidebarApiDot.Fill = (Brush)FindResource("StatusOnline");
+            SidebarApiStatus.Text = $"API :{port}";
+            TxtMobileDiagnostics.Text = _mobileApi.GetDiagnostics();
             ChkMobileApiEnabled.IsChecked = true;
             OnPairedDevicesChanged();
             GeneratePairingQr();
@@ -422,9 +425,19 @@ namespace HomelabControlCenter
             await _mobileApi.StopAsync();
             ChkMobileApiEnabled.IsChecked = false;
             TxtMobileServerStatus.Text = "Zatrzymany";
-            TxtMobileServerStatus.Foreground = Brushes.Gray;
+            TxtMobileServerStatus.Foreground = (Brush)FindResource("TextSecondary");
+            SidebarApiDot.Fill = (Brush)FindResource("TextMuted");
+            SidebarApiStatus.Text = "API wył.";
+            TxtMobileDiagnostics.Text = _mobileApi.GetDiagnostics();
             QrImage.Source = null;
             ShowToast("Serwer mobilny zatrzymany", "Połączenia zostały zamknięte.");
+        }
+
+        private void BtnRefreshMobileDiagnostics_Click(object sender, RoutedEventArgs e)
+        {
+            TxtMobileDiagnostics.Text = _mobileApi.GetDiagnostics();
+            OnPairedDevicesChanged();
+            ShowToast("Odświeżono diagnostykę", "Sprawdzono stan lokalnego HTTPS API.");
         }
 
         private async void BtnCheckForUpdates_Click(object sender, RoutedEventArgs e) =>
@@ -634,18 +647,37 @@ namespace HomelabControlCenter
         {
             if (CmbAppTheme == null || CmbAppTheme.SelectedItem is not WpfComboBoxItem selectedItem) return;
             string? content = selectedItem.Content?.ToString();
-
             if (content != null)
-            {
-                if (content.Contains("Jasny"))
-                {
-                    ApplicationThemeManager.Apply(ApplicationTheme.Light);
-                }
-                else
-                {
-                    ApplicationThemeManager.Apply(ApplicationTheme.Dark);
-                }
-            }
+                ApplyPalette(content.Contains("Jasny", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void BtnToggleTheme_Click(object sender, RoutedEventArgs e)
+        {
+            int next = CmbAppTheme.SelectedIndex == 1 ? 0 : 1;
+            CmbAppTheme.SelectedIndex = next;
+            ApplyPalette(next == 1);
+        }
+
+        private void ApplyPalette(bool isLight)
+        {
+            ApplicationThemeManager.Apply(isLight ? ApplicationTheme.Light : ApplicationTheme.Dark);
+            SetBrush("BgWindow", isLight ? "#F1F5F9" : "#0F172A");
+            SetBrush("BgSidebar", isLight ? "#FFFFFF" : "#1E293B");
+            SetBrush("BgCard", isLight ? "#FFFFFF" : "#1E293B");
+            SetBrush("BgInput", isLight ? "#F8FAFC" : "#0F172A");
+            SetBrush("BgConsole", isLight ? "#F1F5F9" : "#0B1120");
+            SetBrush("BorderSubtle", isLight ? "#CBD5E1" : "#334155");
+            SetBrush("TextPrimary", isLight ? "#0F172A" : "#F1F5F9");
+            SetBrush("TextSecondary", isLight ? "#475569" : "#94A3B8");
+            SetBrush("TextMuted", isLight ? "#64748B" : "#64748B");
+            SetBrush("AccentPrimary", isLight ? "#0284C7" : "#38BDF8");
+            SetBrush("AccentHover", isLight ? "#0369A1" : "#0EA5E9");
+            SetBrush("AccentSoft", isLight ? "#1A0284C7" : "#2238BDF8");
+        }
+
+        private void SetBrush(string key, string hex)
+        {
+            Resources[key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
         }
 
         private async void BtnSaveSettings_Click(object sender, RoutedEventArgs e)
@@ -982,6 +1014,13 @@ namespace HomelabControlCenter
             }
         }
 
+        private void BtnNavMobile_Click(object sender, RoutedEventArgs e)
+        {
+            TxtMobileDiagnostics.Text = _mobileApi.GetDiagnostics();
+            ShowView(ViewMobile);
+            SetActiveButton(BtnNavMobile);
+        }
+
         private void BtnNavSettings_Click(object sender, RoutedEventArgs e)
         {
             ShowView(ViewSettings);
@@ -990,30 +1029,27 @@ namespace HomelabControlCenter
 
         private void ResetNavButtons()
         {
-            var normalBg = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#04060A"));
-            var normalFg = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8A94A6"));
-
             Wpf.Ui.Controls.Button[] buttons =
-                { BtnNavDashboard, BtnNavTools, BtnNavDocker, BtnNavDiagnostics, BtnNavContact, BtnNavSettings };
+                { BtnNavDashboard, BtnNavTools, BtnNavDocker, BtnNavDiagnostics, BtnNavMobile, BtnNavContact, BtnNavSettings };
 
             foreach (var btn in buttons)
             {
                 btn.Appearance = ControlAppearance.Secondary;
-                btn.Background = normalBg;
+                btn.Background = Brushes.Transparent;
                 btn.BorderBrush = Brushes.Transparent;
-                btn.Foreground = normalFg;
+                btn.BorderThickness = new Thickness(0);
+                btn.SetResourceReference(Control.ForegroundProperty, "TextSecondary");
             }
         }
 
         private void SetActiveButton(Wpf.Ui.Controls.Button btn)
         {
             ResetNavButtons();
-            var activeColor = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF5500"));
-
             btn.Appearance = ControlAppearance.Primary;
-            btn.Background = activeColor;
-            btn.BorderBrush = activeColor;
-            btn.Foreground = Brushes.White;
+            btn.SetResourceReference(Control.BackgroundProperty, "AccentSoft");
+            btn.SetResourceReference(Control.BorderBrushProperty, "AccentPrimary");
+            btn.BorderThickness = new Thickness(3, 0, 0, 0);
+            btn.SetResourceReference(Control.ForegroundProperty, "AccentPrimary");
         }
 
         private void HideAllViews()
@@ -1023,6 +1059,7 @@ namespace HomelabControlCenter
             ViewTools.Visibility = Visibility.Collapsed;
             ViewDocker.Visibility = Visibility.Collapsed;
             ViewDiagnostics.Visibility = Visibility.Collapsed;
+            ViewMobile.Visibility = Visibility.Collapsed;
             ViewSettings.Visibility = Visibility.Collapsed;
             ViewContact.Visibility = Visibility.Collapsed;
         }

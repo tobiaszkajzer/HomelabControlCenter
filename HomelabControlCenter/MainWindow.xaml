@@ -10,6 +10,28 @@
         Loaded="MainWindow_Loaded">
 
     <ui:FluentWindow.Resources>
+        <SolidColorBrush x:Key="BgWindow" Color="#0F172A"/>
+        <SolidColorBrush x:Key="BgSidebar" Color="#1E293B"/>
+        <SolidColorBrush x:Key="BgCard" Color="#1E293B"/>
+        <SolidColorBrush x:Key="BgInput" Color="#0F172A"/>
+        <SolidColorBrush x:Key="BgConsole" Color="#0B1120"/>
+        <SolidColorBrush x:Key="BorderSubtle" Color="#334155"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#F1F5F9"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#94A3B8"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#64748B"/>
+        <SolidColorBrush x:Key="AccentPrimary" Color="#38BDF8"/>
+        <SolidColorBrush x:Key="AccentHover" Color="#0EA5E9"/>
+        <SolidColorBrush x:Key="AccentSoft" Color="#2238BDF8"/>
+        <SolidColorBrush x:Key="StatusOnline" Color="#22C55E"/>
+        <SolidColorBrush x:Key="StatusOffline" Color="#EF4444"/>
+
+        <Style x:Key="SidebarSectionLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="12,14,0,6"/>
+        </Style>
+
         <Style TargetType="{x:Type ui:Button}" BasedOn="{StaticResource {x:Type ui:Button}}">
             <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
             <Setter Property="RenderTransform">
@@ -21,34 +43,18 @@
                 <EventTrigger RoutedEvent="MouseEnter">
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.02" Duration="0:0:0.15"/>
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.02" Duration="0:0:0.15"/>
-                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.15"/>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.015" Duration="0:0:0.12"/>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.015" Duration="0:0:0.12"/>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.94" Duration="0:0:0.12"/>
                         </Storyboard>
                     </BeginStoryboard>
                 </EventTrigger>
                 <EventTrigger RoutedEvent="MouseLeave">
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.15"/>
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.15"/>
-                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </EventTrigger>
-                <EventTrigger RoutedEvent="PreviewMouseLeftButtonDown">
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.98" Duration="0:0:0.08"/>
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.98" Duration="0:0:0.08"/>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </EventTrigger>
-                <EventTrigger RoutedEvent="PreviewMouseLeftButtonUp">
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.02" Duration="0:0:0.08"/>
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.02" Duration="0:0:0.08"/>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.12"/>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.12"/>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
                         </Storyboard>
                     </BeginStoryboard>
                 </EventTrigger>
@@ -56,79 +62,109 @@
         </Style>
     </ui:FluentWindow.Resources>
 
-    <Grid Background="#06090E">
+    <Grid Background="{DynamicResource BgWindow}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="DEVLABSTUDY // Homelab Control Center" Icon="devlab_icon.ico" Foreground="White"/>
+        <ui:TitleBar Grid.Row="0" Title="DEVLABSTUDY // Homelab Control Center" Icon="devlab_icon.ico" Foreground="{DynamicResource TextPrimary}"/>
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="260"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Boczny Panel Nawigacji -->
-            <Border Grid.Column="0" Background="#04060A" BorderBrush="#121926" BorderThickness="0,0,1,0">
-                <DockPanel Margin="14,15,14,15">
+            <!-- Boczny Panel Nawigacji (Slate) -->
+            <Border Grid.Column="0" Background="{DynamicResource BgSidebar}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,1,0">
+                <DockPanel Margin="14,16,14,14">
                     <StackPanel DockPanel.Dock="Top">
-                        <StackPanel Orientation="Horizontal" Margin="8,0,0,25" Cursor="Hand" MouseDown="OpenDevLabWeb_Click">
-                            <TextBlock Text=">_" Foreground="#FF5500" FontSize="22" FontWeight="Black" Margin="0,0,8,0"/>
-                            <TextBlock Text="DEVLABSTUDY" Foreground="White" FontSize="18" FontWeight="Black" VerticalAlignment="Center"/>
-                        </StackPanel>
+                        <Border Padding="8,4,8,12" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Margin="0,0,0,6">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Cursor="Hand" MouseDown="OpenDevLabWeb_Click">
+                                    <TextBlock Text="&gt;_" Foreground="{DynamicResource AccentPrimary}" FontSize="20" FontWeight="Black" Margin="0,0,8,0"/>
+                                    <TextBlock Text="DEVLABSTUDY" Foreground="{DynamicResource TextPrimary}" FontSize="17" FontWeight="Black" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <DockPanel Margin="0,6,0,0">
+                                    <TextBlock Text="Control Center" Foreground="{DynamicResource TextSecondary}" FontSize="11" VerticalAlignment="Center"/>
+                                    <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="999" Padding="8,2" HorizontalAlignment="Right">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse x:Name="SidebarApiDot" Width="7" Height="7" Fill="#64748B" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="SidebarApiStatus" Text="API wył." Foreground="{DynamicResource TextSecondary}" FontSize="10" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
 
-                        <ui:Button x:Name="BtnNavDashboard" Content="Infrastruktura" Height="44" Margin="0,0,0,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Primary" Background="#FF5500" BorderBrush="#FF5500" Foreground="White" Click="BtnNavDashboard_Click">
+                        <TextBlock Text="MONITORING" Style="{StaticResource SidebarSectionLabel}"/>
+                        <ui:Button x:Name="BtnNavDashboard" Content="Infrastruktura" Height="40" Margin="0,0,0,4" Padding="12,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Primary" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource AccentPrimary}" BorderThickness="3,0,0,0" Foreground="{DynamicResource AccentPrimary}" Click="BtnNavDashboard_Click">
                             <ui:Button.Icon>
                                 <ui:SymbolIcon Symbol="Server24"/>
                             </ui:Button.Icon>
                         </ui:Button>
-
-                        <ui:Button x:Name="BtnNavTools" Content="Narzędzia Sieciowe" Height="44" Margin="0,0,0,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Secondary" Background="#04060A" Foreground="#8A94A6" Click="BtnNavTools_Click">
-                            <ui:Button.Icon>
-                                <ui:SymbolIcon Symbol="Wrench24"/>
-                            </ui:Button.Icon>
-                        </ui:Button>
-
-                        <ui:Button x:Name="BtnNavDocker" Content="Docker i Kontenery" Height="44" Margin="0,0,0,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Secondary" Background="#04060A" Foreground="#8A94A6" Click="BtnNavDocker_Click">
-                            <ui:Button.Icon>
-                                <ui:SymbolIcon Symbol="Cube24"/>
-                            </ui:Button.Icon>
-                        </ui:Button>
-
-                        <ui:Button x:Name="BtnNavDiagnostics" Content="Diagnostyka PC" Height="44" Margin="0,0,0,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Secondary" Background="#04060A" Foreground="#8A94A6" Click="BtnNavDiagnostics_Click">
+                        <ui:Button x:Name="BtnNavDiagnostics" Content="Diagnostyka PC" Height="40" Margin="0,0,0,4" Padding="12,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Secondary" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" Click="BtnNavDiagnostics_Click">
                             <ui:Button.Icon>
                                 <ui:SymbolIcon Symbol="Info24"/>
                             </ui:Button.Icon>
                         </ui:Button>
 
-                        <ui:Button x:Name="BtnNavContact" Content="Kontakt i Projekt" Height="44" Margin="0,0,0,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Secondary" Background="#04060A" Foreground="#8A94A6" Click="BtnNavContact_Click">
+                        <TextBlock Text="SIEĆ I USŁUGI" Style="{StaticResource SidebarSectionLabel}"/>
+                        <ui:Button x:Name="BtnNavTools" Content="Narzędzia Sieciowe" Height="40" Margin="0,0,0,4" Padding="12,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Secondary" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" Click="BtnNavTools_Click">
+                            <ui:Button.Icon>
+                                <ui:SymbolIcon Symbol="Wrench24"/>
+                            </ui:Button.Icon>
+                        </ui:Button>
+                        <ui:Button x:Name="BtnNavDocker" Content="Docker i Kontenery" Height="40" Margin="0,0,0,4" Padding="12,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Secondary" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" Click="BtnNavDocker_Click">
+                            <ui:Button.Icon>
+                                <ui:SymbolIcon Symbol="Cube24"/>
+                            </ui:Button.Icon>
+                        </ui:Button>
+
+                        <TextBlock Text="URZĄDZENIA I MOBILE" Style="{StaticResource SidebarSectionLabel}"/>
+                        <ui:Button x:Name="BtnNavMobile" Content="Aplikacja Mobilna" Height="40" Margin="0,0,0,4" Padding="12,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Secondary" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" Click="BtnNavMobile_Click">
+                            <ui:Button.Icon>
+                                <ui:SymbolIcon Symbol="Phone24"/>
+                            </ui:Button.Icon>
+                        </ui:Button>
+
+                        <TextBlock Text="SYSTEM" Style="{StaticResource SidebarSectionLabel}"/>
+                        <ui:Button x:Name="BtnNavSettings" Content="Ustawienia i Logi" Height="40" Margin="0,0,0,4" Padding="12,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Secondary" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" Click="BtnNavSettings_Click">
+                            <ui:Button.Icon>
+                                <ui:SymbolIcon Symbol="Settings24"/>
+                            </ui:Button.Icon>
+                        </ui:Button>
+                        <ui:Button x:Name="BtnNavContact" Content="Kontakt i Projekt" Height="40" Margin="0,0,0,4" Padding="12,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Appearance="Secondary" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" Click="BtnNavContact_Click">
                             <ui:Button.Icon>
                                 <ui:SymbolIcon Symbol="ContactCard24"/>
                             </ui:Button.Icon>
                         </ui:Button>
                     </StackPanel>
 
-                    <StackPanel DockPanel.Dock="Bottom" Margin="4,0,4,5">
-                        <Grid Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Bottom" Margin="2,0,2,2">
+                        <Border Height="1" Background="{DynamicResource BorderSubtle}" Margin="0,0,0,10"/>
+                        <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="6"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <ui:Button x:Name="BtnReportBug" Grid.Column="0" ToolTip="Zgłoś błąd / Support" Appearance="Secondary" Click="BtnReportBug_Click" Width="42" Height="42" Padding="0">
+                            <ui:Button x:Name="BtnSidebarRefresh" Grid.Column="0" Content="Odśwież teraz" Appearance="Secondary" HorizontalAlignment="Stretch" Height="36" Click="BtnRefreshStatuses_Click"/>
+                            <ui:Button x:Name="BtnToggleTheme" Grid.Column="2" ToolTip="Przełącz motyw (Dark / Light Slate)" Appearance="Secondary" Width="36" Height="36" Padding="0" Click="BtnToggleTheme_Click">
                                 <ui:Button.Icon>
-                                    <ui:SymbolIcon Symbol="Warning24" Foreground="#FF5500"/>
+                                    <ui:SymbolIcon Symbol="WeatherMoon24"/>
                                 </ui:Button.Icon>
                             </ui:Button>
-                            <ui:Button x:Name="BtnNavSettings" Grid.Column="2" ToolTip="Ustawienia i Parowanie QR" Appearance="Secondary" Click="BtnNavSettings_Click" Width="42" Height="42" Padding="0">
+                            <ui:Button x:Name="BtnReportBug" Grid.Column="4" ToolTip="Zgłoś błąd / Support" Appearance="Secondary" Width="36" Height="36" Padding="0" Click="BtnReportBug_Click">
                                 <ui:Button.Icon>
-                                    <ui:SymbolIcon Symbol="Settings24"/>
+                                    <ui:SymbolIcon Symbol="Warning24" Foreground="{DynamicResource AccentPrimary}"/>
                                 </ui:Button.Icon>
                             </ui:Button>
                         </Grid>
-                        <TextBlock x:Name="TxtPoweredByOrbit" Text="Powered by Orbit • v1.1.1" Foreground="#6F7B8F" FontSize="10" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="TxtPoweredByOrbit" Text="Powered by Orbit • v1.1.1" Foreground="{DynamicResource TextMuted}" FontSize="10" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -143,31 +179,31 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,20">
+                    <Border Grid.Row="0" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,20">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Left">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="/// " Foreground="#FF5500" FontSize="14" FontWeight="Bold"/>
-                                    <TextBlock Text="INFRASTRUKTURA &amp; WĘZŁY" Foreground="#FF5500" FontSize="13" FontWeight="Bold"/>
+                                    <TextBlock Text="/// " Foreground="{DynamicResource AccentPrimary}" FontSize="14" FontWeight="Bold"/>
+                                    <TextBlock Text="INFRASTRUKTURA &amp; WĘZŁY" Foreground="{DynamicResource AccentPrimary}" FontSize="13" FontWeight="Bold"/>
                                 </StackPanel>
-                                <TextBlock Text="Zarządzanie serwerami i węzłami homelabu" Foreground="White" FontSize="24" FontWeight="Black" Margin="0,4,0,0"/>
+                                <TextBlock Text="Zarządzanie serwerami i węzłami homelabu" Foreground="{DynamicResource TextPrimary}" FontSize="24" FontWeight="Black" Margin="0,4,0,0"/>
                             </StackPanel>
                             <StackPanel HorizontalAlignment="Right">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBox x:Name="TxtHostSearch" Width="220" Background="#101726" Foreground="White" BorderBrush="#243047" Padding="10,7" Margin="0,0,8,0" TextChanged="TxtHostSearch_TextChanged"/>
+                                    <TextBox x:Name="TxtHostSearch" Width="220" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}" Padding="10,7" Margin="0,0,8,0" TextChanged="TxtHostSearch_TextChanged"/>
                                     <ComboBox x:Name="CmbHostStatus" Width="110" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="CmbHostStatus_SelectionChanged">
                                         <ComboBoxItem Content="Wszystkie"/>
                                         <ComboBoxItem Content="Online"/>
                                         <ComboBoxItem Content="Offline"/>
                                     </ComboBox>
-                                    <ui:Button Content="+ Dodaj Serwer" Appearance="Primary" Background="#FF5500" BorderBrush="#FF5500" Click="BtnAddServer_Click" Padding="18,8"/>
+                                    <ui:Button Content="+ Dodaj Serwer" Appearance="Primary" Background="{DynamicResource AccentHover}" BorderBrush="{DynamicResource AccentPrimary}" Foreground="White" Click="BtnAddServer_Click" Padding="18,8"/>
                                 </StackPanel>
                                 <DockPanel>
                                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                                         <ProgressBar x:Name="RefreshProgress" Width="72" Height="5" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,8,0"/>
-                                        <TextBlock x:Name="TxtRefreshStatus" Text="Gotowy" Foreground="#8A94A6" FontSize="10" VerticalAlignment="Center"/>
-                                        <TextBlock Text=" • nast. odświeżenie: " Foreground="#596477" FontSize="10" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="TxtRefreshCountdown" Text="auto: wyłączone" Foreground="#00A3FF" FontSize="10" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtRefreshStatus" Text="Gotowy" Foreground="{DynamicResource TextSecondary}" FontSize="10" VerticalAlignment="Center"/>
+                                        <TextBlock Text=" • nast. odświeżenie: " Foreground="{DynamicResource TextMuted}" FontSize="10" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtRefreshCountdown" Text="auto: wyłączone" Foreground="{DynamicResource AccentPrimary}" FontSize="10" VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <ui:Button Content="Odśwież teraz" Appearance="Secondary" HorizontalAlignment="Right" Click="BtnRefreshStatuses_Click" Padding="10,4"/>
                                 </DockPanel>
@@ -185,7 +221,7 @@
 
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Width="320" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="10" Margin="0,0,15,15" Padding="18" Cursor="Hand" MouseDown="ServerCard_MouseDown" RenderTransformOrigin="0.5,0.5">
+                                    <Border Width="320" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Margin="0,0,15,15" Padding="18" Cursor="Hand" MouseDown="ServerCard_MouseDown" RenderTransformOrigin="0.5,0.5">
                                         <Border.RenderTransform>
                                             <ScaleTransform ScaleX="1" ScaleY="1"/>
                                         </Border.RenderTransform>
@@ -195,7 +231,7 @@
                                                     <EventTrigger RoutedEvent="MouseEnter">
                                                         <BeginStoryboard>
                                                             <Storyboard>
-                                                                <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#FF5500" Duration="0:0:0.16"/>
+                                                                <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#38BDF8" Duration="0:0:0.16"/>
                                                                 <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.015" Duration="0:0:0.16"/>
                                                                 <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.015" Duration="0:0:0.16"/>
                                                             </Storyboard>
@@ -204,7 +240,7 @@
                                                     <EventTrigger RoutedEvent="MouseLeave">
                                                         <BeginStoryboard>
                                                             <Storyboard>
-                                                                <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#162032" Duration="0:0:0.16"/>
+                                                                <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#334155" Duration="0:0:0.16"/>
                                                                 <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.16"/>
                                                                 <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.16"/>
                                                             </Storyboard>
@@ -217,35 +253,35 @@
                                             <DockPanel Margin="0,0,0,12">
                                                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                                                     <Ellipse Width="12" Height="12" Fill="{Binding StatusColor}" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="{Binding Name}" Foreground="White" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimary}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                                 <StackPanel HorizontalAlignment="Right">
-                                                    <TextBlock Text="{Binding IpAddress}" Foreground="#00A3FF" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                                                    <TextBlock Text="{Binding LatencyText}" Foreground="#8A94A6" FontSize="10" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="{Binding IpAddress}" Foreground="{DynamicResource AccentPrimary}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="{Binding LatencyText}" Foreground="{DynamicResource TextSecondary}" FontSize="10" HorizontalAlignment="Right"/>
                                                 </StackPanel>
                                             </DockPanel>
 
-                                            <Border Height="1" Background="#162032" Margin="0,0,0,12"/>
+                                            <Border Height="1" Background="{DynamicResource BorderSubtle}" Margin="0,0,0,12"/>
 
                                             <StackPanel Margin="0,0,0,15">
                                                 <DockPanel Margin="0,0,0,5">
-                                                    <TextBlock Text="Użytkownik SSH:" Foreground="#8A94A6" FontSize="12"/>
-                                                    <TextBlock Text="{Binding Username}" Foreground="White" FontSize="12" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="Użytkownik SSH:" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                                                    <TextBlock Text="{Binding Username}" Foreground="{DynamicResource TextPrimary}" FontSize="12" HorizontalAlignment="Right"/>
                                                 </DockPanel>
                                                 <DockPanel Margin="0,0,0,5">
-                                                    <TextBlock Text="Hasło (sesja):" Foreground="#8A94A6" FontSize="12"/>
-                                                    <TextBlock Text="{Binding HasSavedPasswordText}" Foreground="#00A3FF" FontSize="12" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="Hasło (sesja):" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                                                    <TextBlock Text="{Binding HasSavedPasswordText}" Foreground="{DynamicResource AccentPrimary}" FontSize="12" HorizontalAlignment="Right"/>
                                                 </DockPanel>
                                                 <DockPanel Margin="0,0,0,5">
-                                                    <TextBlock Text="Typ:" Foreground="#8A94A6" FontSize="12"/>
-                                                    <TextBlock Text="{Binding Type}" Foreground="White" FontSize="12" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="Typ:" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                                                    <TextBlock Text="{Binding Type}" Foreground="{DynamicResource TextPrimary}" FontSize="12" HorizontalAlignment="Right"/>
                                                 </DockPanel>
                                             </StackPanel>
 
-                                            <Border Background="#101726" CornerRadius="6" Padding="10,8">
+                                            <Border Background="{DynamicResource BgInput}" CornerRadius="6" Padding="10,8">
                                                 <DockPanel>
-                                                    <TextBlock Text="{Binding StatusText}" Foreground="#8A94A6" FontSize="11" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="Terminal ➔" Foreground="#FF5500" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondary}" FontSize="11" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Terminal ➔" Foreground="{DynamicResource AccentPrimary}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right"/>
                                                 </DockPanel>
                                             </Border>
                                         </StackPanel>
@@ -267,14 +303,14 @@
                     <DockPanel Grid.Row="0" Margin="0,0,0,15">
                         <ui:Button Content="← Powrót do listy" Appearance="Secondary" Click="BtnBackToDashboard_Click" Margin="0,0,15,0" VerticalAlignment="Center"/>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock x:Name="TxtSelectedServerName" Text="Proxmox VE" Foreground="White" FontSize="22" FontWeight="Bold"/>
-                            <TextBlock x:Name="TxtSelectedServerIp" Text="IP: -" Foreground="#00A3FF" FontSize="13"/>
+                            <TextBlock x:Name="TxtSelectedServerName" Text="Proxmox VE" Foreground="{DynamicResource TextPrimary}" FontSize="22" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtSelectedServerIp" Text="IP: -" Foreground="{DynamicResource AccentPrimary}" FontSize="13"/>
                         </StackPanel>
                     </DockPanel>
 
-                    <Border Grid.Row="1" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,15">
+                    <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,15">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Narzędzia diagnostyczne węzła: " Foreground="#8A94A6" VerticalAlignment="Center" FontSize="12" Margin="5,0,12,0"/>
+                            <TextBlock Text="Narzędzia diagnostyczne węzła: " Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" FontSize="12" Margin="5,0,12,0"/>
                             <ui:Button Content="Ping Test" Margin="0,0,8,0" Padding="12,5" Appearance="Secondary" Click="BtnToolPing_Click"/>
                             <ui:Button Content="Traceroute" Margin="0,0,8,0" Padding="12,5" Appearance="Secondary" Click="BtnToolTraceroute_Click"/>
                             <ui:Button Content="iPerf3 Test" Margin="0,0,8,0" Padding="12,5" Appearance="Secondary" Click="BtnToolIperf_Click"/>
@@ -283,7 +319,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Row="2" Background="#030508" BorderBrush="#162032" BorderThickness="1" CornerRadius="10" Padding="15">
+                    <Border Grid.Row="2" Background="{DynamicResource BgConsole}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="15">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -293,21 +329,21 @@
 
                             <DockPanel Grid.Row="0" Margin="0,0,0,12">
                                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                                    <TextBlock Text="TERMINAL SSH LIVE" Foreground="#00A3FF" FontSize="12" FontWeight="Bold"/>
-                                    <TextBlock x:Name="TxtTerminalStatus" Text=" [Rozłączony]" Foreground="#8A94A6" FontSize="12" Margin="10,0,0,0"/>
+                                    <TextBlock Text="TERMINAL SSH LIVE" Foreground="{DynamicResource AccentPrimary}" FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock x:Name="TxtTerminalStatus" Text=" [Rozłączony]" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="10,0,0,0"/>
                                 </StackPanel>
-                                <ui:Button Content="Połącz SSH" HorizontalAlignment="Right" Appearance="Primary" Background="#FF5500" BorderBrush="#FF5500" Click="BtnConnectSsh_Click" Padding="14,5"/>
+                                <ui:Button Content="Połącz SSH" HorizontalAlignment="Right" Appearance="Primary" Background="{DynamicResource AccentHover}" BorderBrush="{DynamicResource AccentPrimary}" Foreground="White" Click="BtnConnectSsh_Click" Padding="14,5"/>
                             </DockPanel>
 
-                            <TextBox x:Name="TxtTerminalOutput" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Background="Transparent" Foreground="#FF5500" FontFamily="Consolas" FontSize="13" BorderThickness="0" Text="[Kliknij 'Połącz SSH' lub wybierz narzędzie powyżej]&#10;" VerticalScrollBarVisibility="Auto"/>
+                            <TextBox x:Name="TxtTerminalOutput" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Background="Transparent" Foreground="{DynamicResource AccentPrimary}" FontFamily="Consolas" FontSize="13" BorderThickness="0" Text="[Kliknij 'Połącz SSH' lub wybierz narzędzie powyżej]&#10;" VerticalScrollBarVisibility="Auto"/>
 
                             <Grid Grid.Row="2" Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="root@node:~# " Foreground="#00A3FF" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBox x:Name="TxtCommandInput" Grid.Column="1" Background="#0A0F18" Foreground="White" FontFamily="Consolas" Padding="8,6" KeyDown="TxtCommandInput_KeyDown"/>
+                                <TextBlock Text="root@node:~# " Foreground="{DynamicResource AccentPrimary}" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtCommandInput" Grid.Column="1" Background="{DynamicResource BgCard}" Foreground="{DynamicResource TextPrimary}" FontFamily="Consolas" Padding="8,6" KeyDown="TxtCommandInput_KeyDown"/>
                             </Grid>
 
                         </Grid>
@@ -322,17 +358,17 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,15">
+                    <Border Grid.Row="0" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,15">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="/// " Foreground="#FF5500" FontSize="14" FontWeight="Bold"/>
-                                <TextBlock Text="ZAAWANSOWANE NARZĘDZIA SIECIOWE" Foreground="#FF5500" FontSize="13" FontWeight="Bold"/>
+                                <TextBlock Text="/// " Foreground="{DynamicResource AccentPrimary}" FontSize="14" FontWeight="Bold"/>
+                                <TextBlock Text="ZAAWANSOWANE NARZĘDZIA SIECIOWE" Foreground="{DynamicResource AccentPrimary}" FontSize="13" FontWeight="Bold"/>
                             </StackPanel>
-                            <TextBlock Text="Automatyczne wykrywanie LAN, Ping Sweep, Porty TCP &amp; DNS Lookup" Foreground="White" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                            <TextBlock Text="Automatyczne wykrywanie LAN, Ping Sweep, Porty TCP &amp; DNS Lookup" Foreground="{DynamicResource TextPrimary}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Row="1" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,15">
+                    <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,15">
                         <StackPanel>
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
@@ -345,24 +381,24 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <TextBlock Text="Podsieć LAN:" Foreground="#8A94A6" VerticalAlignment="Center" FontSize="12"/>
-                                <TextBox x:Name="TxtScanSubnet" Grid.Column="1" Text="" ToolTip="Format: adres sieci/prefiks" Background="#101726" Foreground="White" Padding="8,6" VerticalAlignment="Center"/>
+                                <TextBlock Text="Podsieć LAN:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" FontSize="12"/>
+                                <TextBox x:Name="TxtScanSubnet" Grid.Column="1" Text="" ToolTip="Format: adres sieci/prefiks" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" Padding="8,6" VerticalAlignment="Center"/>
 
-                                <TextBlock Text="Porty:" Grid.Column="3" Foreground="#8A94A6" VerticalAlignment="Center" FontSize="12"/>
-                                <TextBox x:Name="TxtScanPorts" Grid.Column="4" Text="22, 80, 443, 8006, 3389" Background="#101726" Foreground="White" Padding="8,6" VerticalAlignment="Center"/>
+                                <TextBlock Text="Porty:" Grid.Column="3" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" FontSize="12"/>
+                                <TextBox x:Name="TxtScanPorts" Grid.Column="4" Text="22, 80, 443, 8006, 3389" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" Padding="8,6" VerticalAlignment="Center"/>
 
                                 <StackPanel Grid.Column="5" Margin="15,0,15,0" VerticalAlignment="Center">
-                                    <TextBlock x:Name="TxtDetectedNetwork" Text="Wykrywanie aktywnej sieci..." Foreground="#00A3FF" FontSize="11"/>
-                                    <TextBlock Text="Skanuj tylko sieć lokalną, do której jesteś podłączony" Foreground="#6F7B8F" FontSize="10"/>
+                                    <TextBlock x:Name="TxtDetectedNetwork" Text="Wykrywanie aktywnej sieci..." Foreground="{DynamicResource AccentPrimary}" FontSize="11"/>
+                                    <TextBlock Text="Skanuj tylko sieć lokalną, do której jesteś podłączony" Foreground="{DynamicResource TextMuted}" FontSize="10"/>
                                 </StackPanel>
 
-                                <ui:Button x:Name="BtnStartNetworkScan" Content="Skanuj Podsieć" Grid.Column="6" Appearance="Primary" Background="#FF5500" BorderBrush="#FF5500" Click="BtnStartNetworkScan_Click" Padding="16,6"/>
+                                <ui:Button x:Name="BtnStartNetworkScan" Content="Skanuj Podsieć" Grid.Column="6" Appearance="Primary" Background="{DynamicResource AccentHover}" BorderBrush="{DynamicResource AccentPrimary}" Foreground="White" Click="BtnStartNetworkScan_Click" Padding="16,6"/>
                             </Grid>
 
-                            <Border Height="1" Background="#162032" Margin="0,0,0,12"/>
+                            <Border Height="1" Background="{DynamicResource BorderSubtle}" Margin="0,0,0,12"/>
 
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Testy hosta:" Foreground="#8A94A6" VerticalAlignment="Center" FontSize="12" Margin="0,0,12,0"/>
+                                <TextBlock Text="Testy hosta:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" FontSize="12" Margin="0,0,12,0"/>
                                 <ui:Button Content="Multi-Ping (10x)" Margin="0,0,8,0" Padding="12,5" Appearance="Secondary" Click="BtnToolMultiPing_Click"/>
                                 <ui:Button Content="Skan Portów TCP" Margin="0,0,8,0" Padding="12,5" Appearance="Secondary" Click="BtnToolTcpPortScan_Click"/>
                                 <ui:Button Content="DNS Lookup" Margin="0,0,8,0" Padding="12,5" Appearance="Secondary" Click="BtnToolDnsLookup_Click"/>
@@ -371,20 +407,20 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Row="2" Background="#030508" BorderBrush="#162032" BorderThickness="1" CornerRadius="10" Padding="15">
+                    <Border Grid.Row="2" Background="{DynamicResource BgConsole}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="15">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
                             <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                                <TextBlock Text="KONSOLA WYNIKÓW" Foreground="#00A3FF" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock Text="KONSOLA WYNIKÓW" Foreground="{DynamicResource AccentPrimary}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <ProgressBar x:Name="NetworkScanProgress" Width="90" Height="5" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="TxtScanProgress" Text="[Gotowy]" Foreground="#8A94A6" FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtScanProgress" Text="[Gotowy]" Foreground="{DynamicResource TextSecondary}" FontSize="12" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </DockPanel>
-                            <TextBox x:Name="TxtNetworkScanOutput" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Background="Transparent" Foreground="#FF5500" FontFamily="Consolas" FontSize="13" BorderThickness="0" VerticalScrollBarVisibility="Auto" Text="Wybierz narzędzie lub uruchom skaner podsieci...&#10;"/>
+                            <TextBox x:Name="TxtNetworkScanOutput" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Background="Transparent" Foreground="{DynamicResource AccentPrimary}" FontFamily="Consolas" FontSize="13" BorderThickness="0" VerticalScrollBarVisibility="Auto" Text="Wybierz narzędzie lub uruchom skaner podsieci...&#10;"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -396,22 +432,22 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <Border Grid.Row="0" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,15">
+                        <Border Grid.Row="0" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,15">
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Left">
-                                    <TextBlock Text="/// ORBIT CONTROL" Foreground="#FF5500" FontSize="13" FontWeight="Bold"/>
-                                    <TextBlock Text="Docker i kontenery" Foreground="White" FontSize="24" FontWeight="Black"/>
-                                    <TextBlock Text="Zdalne zarządzanie przez Orbit API" Foreground="#8A94A6" FontSize="12"/>
+                                    <TextBlock Text="/// ORBIT CONTROL" Foreground="{DynamicResource AccentPrimary}" FontSize="13" FontWeight="Bold"/>
+                                    <TextBlock Text="Docker i kontenery" Foreground="{DynamicResource TextPrimary}" FontSize="24" FontWeight="Black"/>
+                                    <TextBlock Text="Zdalne zarządzanie przez Orbit API" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
                                 </StackPanel>
                                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <ProgressBar x:Name="OrbitRefreshProgress" Width="70" Height="5" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="TxtOrbitStatus" Text="Niepołączono" Foreground="#8A94A6" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                                        <TextBlock x:Name="TxtOrbitStatus" Text="Niepołączono" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,15,0"/>
                                         <ui:Button Content="Panel web ↗" Appearance="Secondary" Click="OrbitOpenWeb_Click" Padding="12,7" Margin="0,0,8,0"/>
-                                        <ui:Button Content="Połącz i odśwież" Appearance="Primary" Background="#FF5500" BorderBrush="#FF5500" Click="BtnOrbitConnect_Click" Padding="14,8"/>
+                                        <ui:Button Content="Połącz i odśwież" Appearance="Primary" Background="{DynamicResource AccentHover}" BorderBrush="{DynamicResource AccentPrimary}" Foreground="White" Click="BtnOrbitConnect_Click" Padding="14,8"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <TextBox x:Name="TxtServiceSearch" Width="220" Background="#101726" Foreground="White" BorderBrush="#243047" Padding="9,6" Margin="0,0,8,0" TextChanged="TxtServiceSearch_TextChanged"/>
+                                        <TextBox x:Name="TxtServiceSearch" Width="220" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderSubtle}" Padding="9,6" Margin="0,0,8,0" TextChanged="TxtServiceSearch_TextChanged"/>
                                         <ComboBox x:Name="CmbServiceStatus" Width="110" SelectedIndex="0" SelectionChanged="CmbServiceStatus_SelectionChanged">
                                             <ComboBoxItem Content="Wszystkie"/>
                                             <ComboBoxItem Content="Online"/>
@@ -421,12 +457,12 @@
                                 </StackPanel>
                             </DockPanel>
                         </Border>
-                        <Border Grid.Row="1" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="12" Padding="18">
+                        <Border Grid.Row="1" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18">
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="OrbitContainersControl">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="#101726" BorderBrush="#162032" BorderThickness="1" CornerRadius="9" Padding="14" Margin="0,0,0,10" RenderTransformOrigin="0.5,0.5">
+                                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="9" Padding="14" Margin="0,0,0,10" RenderTransformOrigin="0.5,0.5">
                                                 <Border.RenderTransform>
                                                     <TranslateTransform Y="0"/>
                                                 </Border.RenderTransform>
@@ -436,7 +472,7 @@
                                                             <EventTrigger RoutedEvent="MouseEnter">
                                                                 <BeginStoryboard>
                                                                     <Storyboard>
-                                                                        <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#00A3FF" Duration="0:0:0.16"/>
+                                                                        <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#38BDF8" Duration="0:0:0.16"/>
                                                                         <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-2" Duration="0:0:0.16"/>
                                                                     </Storyboard>
                                                                 </BeginStoryboard>
@@ -444,7 +480,7 @@
                                                             <EventTrigger RoutedEvent="MouseLeave">
                                                                 <BeginStoryboard>
                                                                     <Storyboard>
-                                                                        <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#162032" Duration="0:0:0.16"/>
+                                                                        <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#334155" Duration="0:0:0.16"/>
                                                                         <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.16"/>
                                                                     </Storyboard>
                                                                 </BeginStoryboard>
@@ -459,12 +495,12 @@
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel>
                                                         <StackPanel Orientation="Horizontal">
-                                                            <Ellipse Width="9" Height="9" Fill="#00D084" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                            <TextBlock Text="{Binding Name}" Foreground="White" FontSize="15" FontWeight="Bold"/>
+                                                            <Ellipse Width="9" Height="9" Fill="#22C55E" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimary}" FontSize="15" FontWeight="Bold"/>
                                                         </StackPanel>
-                                                        <TextBlock Text="{Binding Image}" Foreground="#8A94A6" FontSize="11" Margin="17,3,0,0"/>
-                                                        <TextBlock Text="{Binding Status}" Foreground="#00A3FF" FontSize="11" Margin="17,3,0,0"/>
-                                                        <TextBlock Text="{Binding PortsSummary}" Foreground="#8A94A6" FontSize="11" Margin="17,3,0,0"/>
+                                                        <TextBlock Text="{Binding Image}" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="17,3,0,0"/>
+                                                        <TextBlock Text="{Binding Status}" Foreground="{DynamicResource AccentPrimary}" FontSize="11" Margin="17,3,0,0"/>
+                                                        <TextBlock Text="{Binding PortsSummary}" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="17,3,0,0"/>
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <ui:Button Content="Otwórz usługę ↗" Appearance="Secondary" Click="OrbitOpenContainer_Click" Tag="{Binding WebUrl}" IsEnabled="{Binding HasWebUrl}" Padding="10,5" Margin="0,0,6,0"/>
@@ -490,113 +526,54 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,15">
+                    <Border Grid.Row="0" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,15">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Left">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="/// " Foreground="#FF5500" FontSize="14" FontWeight="Bold"/>
-                                    <TextBlock Text="SZCZEGÓŁOWY RAPORT DIAGNOSTYCZNY (AIDA STYLE)" Foreground="#FF5500" FontSize="13" FontWeight="Bold"/>
+                                    <TextBlock Text="/// " Foreground="{DynamicResource AccentPrimary}" FontSize="14" FontWeight="Bold"/>
+                                    <TextBlock Text="SZCZEGÓŁOWY RAPORT DIAGNOSTYCZNY (AIDA STYLE)" Foreground="{DynamicResource AccentPrimary}" FontSize="13" FontWeight="Bold"/>
                                 </StackPanel>
-                                <TextBlock Text="Pełna inwentaryzacja podzespołów przez WMI z numeracją Lp." Foreground="White" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="Pełna inwentaryzacja podzespołów przez WMI z numeracją Lp." Foreground="{DynamicResource TextPrimary}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <ui:Button x:Name="BtnRunSystemDiagnostics" Content="Skanuj Komputer" Appearance="Primary" Background="#FF5500" BorderBrush="#FF5500" Click="BtnRunSystemDiagnostics_Click" Margin="0,0,10,0" Padding="16,8"/>
+                                <ui:Button x:Name="BtnRunSystemDiagnostics" Content="Skanuj Komputer" Appearance="Primary" Background="{DynamicResource AccentHover}" BorderBrush="{DynamicResource AccentPrimary}" Foreground="White" Click="BtnRunSystemDiagnostics_Click" Margin="0,0,10,0" Padding="16,8"/>
                                 <ui:Button Content="Kopiuj do Schowka" Appearance="Secondary" Click="BtnCopyDiagnostics_Click" Padding="16,8"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
 
-                    <Border Grid.Row="2" Background="#030508" BorderBrush="#162032" BorderThickness="1" CornerRadius="10" Padding="15">
-                        <TextBox x:Name="TxtDiagnosticsOutput" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Background="Transparent" Foreground="#00A3FF" FontFamily="Consolas" FontSize="12" BorderThickness="0" VerticalScrollBarVisibility="Auto" Text="[Kliknij 'Skanuj Komputer', aby pobrać pełny raport sprzętu, systemu, dysków i sieci.]&#10;"/>
+                    <Border Grid.Row="2" Background="{DynamicResource BgConsole}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="15">
+                        <TextBox x:Name="TxtDiagnosticsOutput" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Background="Transparent" Foreground="{DynamicResource AccentPrimary}" FontFamily="Consolas" FontSize="12" BorderThickness="0" VerticalScrollBarVisibility="Auto" Text="[Kliknij 'Skanuj Komputer', aby pobrać pełny raport sprzętu, systemu, dysków i sieci.]&#10;"/>
                     </Border>
                 </Grid>
 
-                <!-- WIDOK 6: USTAWIENIA & PAROWANIE QR -->
-                <Grid x:Name="ViewSettings" Visibility="Collapsed">
+                <!-- WIDOK 6: APLIKACJA MOBILNA & PAROWANIE QR -->
+                <Grid x:Name="ViewMobile" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,20">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="/// " Foreground="#FF5500" FontSize="14" FontWeight="Bold"/>
-                                <TextBlock Text="USTAWIENIA APLIKACJI &amp; PAROWANIE MOBILE" Foreground="#FF5500" FontSize="13" FontWeight="Bold"/>
+                    <Border Grid.Row="0" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,20">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="/// " Foreground="{DynamicResource AccentPrimary}" FontSize="14" FontWeight="Bold"/>
+                                    <TextBlock Text="URZĄDZENIA &amp; APLIKACJA MOBILNA" Foreground="{DynamicResource AccentPrimary}" FontSize="13" FontWeight="Bold"/>
+                                </StackPanel>
+                                <TextBlock Text="Połączenie PC ↔ Android, certyfikat TLS i parowanie QR" Foreground="{DynamicResource TextPrimary}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
-                            <TextBlock Text="Konfiguracja centrum sterowania oraz uwierzytelnianie QR dla aplikacji w telefonie" Foreground="White" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
-                        </StackPanel>
+                            <ui:Button Content="Odśwież diagnostykę" Appearance="Secondary" HorizontalAlignment="Right" VerticalAlignment="Center" Click="BtnRefreshMobileDiagnostics_Click" Padding="14,8"/>
+                        </DockPanel>
                     </Border>
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                         <WrapPanel Orientation="Horizontal">
-                            <!-- Kafel ustawień ogólnych -->
-                            <Border Width="420" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,20,20">
-                                <StackPanel>
-                                    <TextBlock Text="Ustawienia Ogólne" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
-                                    
-                                    <TextBlock Text="Motyw aplikacji:" Foreground="#8A94A6" FontSize="12" Margin="0,0,0,5"/>
-                                    <ComboBox x:Name="CmbAppTheme" SelectedIndex="0" HorizontalAlignment="Stretch" Margin="0,0,0,15" SelectionChanged="CmbAppTheme_SelectionChanged">
-                                        <ComboBoxItem Content="Ciemny (Dark / Mica / DevLab Accent)"/>
-                                        <ComboBoxItem Content="Jasny (Light Mode)"/>
-                                    </ComboBox>
-
-                                    <TextBlock Text="Domyślny timeout SSH (sekundy):" Foreground="#8A94A6" FontSize="12" Margin="0,0,0,5"/>
-                                    <TextBox x:Name="TxtSshTimeout" Text="15" Background="#101726" Foreground="White" Padding="10,6" Margin="0,0,0,20" BorderBrush="#162032"/>
-                                    <TextBlock Text="Automatyczne odświeżanie hostów (sekundy):" Foreground="#8A94A6" FontSize="12" Margin="0,0,0,5"/>
-                                    <Grid Margin="0,0,0,10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="110"/>
-                                        </Grid.ColumnDefinitions>
-                                        <CheckBox x:Name="ChkAutoRefresh" Content="Włącz odświeżanie w tle" Foreground="White" IsChecked="True" VerticalAlignment="Center"/>
-                                        <TextBox x:Name="TxtRefreshInterval" Grid.Column="1" Text="30" Background="#101726" Foreground="White" Padding="8,6" BorderBrush="#162032"/>
-                                    </Grid>
-                                    <CheckBox x:Name="ChkMinimizeToTray" Content="Po zamknięciu działaj w zasobniku" Foreground="White" IsChecked="True" Margin="0,0,0,8"/>
-                                    <CheckBox x:Name="ChkStartWithWindows" Content="Uruchamiaj razem z Windows" Foreground="White" Margin="0,0,0,15"/>
-                                    <CheckBox x:Name="ChkUpdatesOnStartup" Content="Sprawdzaj aktualizacje przy starcie" Foreground="White" IsChecked="True" Margin="0,0,0,8"/>
-                                    <CheckBox x:Name="ChkIncludePrereleases" Content="Uwzględniaj wersje przedpremierowe" Foreground="White" Margin="0,0,0,10"/>
-                                    <ui:Button Content="Sprawdź aktualizacje" Appearance="Secondary" HorizontalAlignment="Stretch" Padding="0,8" Click="BtnCheckForUpdates_Click" Margin="0,0,0,5"/>
-                                    <TextBlock x:Name="TxtUpdateStatus" Text="Aktualizacje: nie sprawdzono" Foreground="#6F7B8F" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,15"/>
-                                    <TextBlock Text="Orbit API — adres panelu:" Foreground="#8A94A6" FontSize="12" Margin="0,0,0,5"/>
-                                    <TextBox x:Name="TxtOrbitApiUrl" Text="http://localhost:5001" Background="#101726" Foreground="White" Padding="10,6" Margin="0,0,0,10" BorderBrush="#162032"/>
-                                    <TextBlock Text="Konto Orbit — email:" Foreground="#8A94A6" FontSize="12" Margin="0,0,0,5"/>
-                                    <TextBox x:Name="TxtOrbitEmail" Background="#101726" Foreground="White" Padding="10,6" Margin="0,0,0,10" BorderBrush="#162032"/>
-                                    <TextBlock Text="Hasło Orbit:" Foreground="#8A94A6" FontSize="12" Margin="0,0,0,5"/>
-                                    <PasswordBox x:Name="TxtOrbitPassword" Background="#101726" Foreground="White" Padding="10,6" Margin="0,0,0,10" BorderBrush="#162032"/>
-
-                                    <TextBlock Text="Zaufany certyfikat CA (opcjonalny dla HTTPS):" Foreground="#8A94A6" FontSize="12" Margin="0,0,0,5"/>
-                                    <Grid Margin="0,0,0,5">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBox x:Name="TxtOrbitCertificatePath" IsReadOnly="True" Background="#101726" Foreground="White" Padding="8,6" Margin="0,0,6,0" BorderBrush="#162032"/>
-                                        <ui:Button Content="Wybierz CA..." Grid.Column="1" Appearance="Secondary" Click="BtnSelectOrbitCertificate_Click" Padding="10,6" Margin="0,0,6,0"/>
-                                        <ui:Button Content="Wyczyść" Grid.Column="2" Appearance="Secondary" Click="BtnClearOrbitCertificate_Click" Padding="10,6"/>
-                                    </Grid>
-                                    <TextBlock Text="Certyfikat jest weryfikowany razem z nazwą hosta; jego wybór nie wyłącza sprawdzania TLS." Foreground="#6F7B8F" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                                    
-                                    <ui:Button Content="Zapisz Ustawienia" Appearance="Primary" Background="#FF5500" BorderBrush="#FF5500" HorizontalAlignment="Stretch" Padding="0,10" Click="BtnSaveSettings_Click" Margin="0,0,0,10"/>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="10"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <ui:Button Content="Eksport JSON" Grid.Column="0" Appearance="Secondary" Click="BtnExportConfiguration_Click" Padding="0,8"/>
-                                        <ui:Button Content="Import JSON" Grid.Column="2" Appearance="Secondary" Click="BtnImportConfiguration_Click" Padding="0,8"/>
-                                    </Grid>
-                                    <TextBlock Text="Eksport zawiera hosty i ustawienia, ale nigdy hasła ani tokeny." Foreground="#6F7B8F" FontSize="10" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                                </StackPanel>
-                            </Border>
-
                             <!-- Kafel Parowania QR / Mobilnego -->
-                            <Border Width="500" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,20,20">
+                            <Border Width="480" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,20,20">
                                 <StackPanel>
-                                    <TextBlock Text="Połącz aplikację mobilną" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
-                                    <TextBlock Text="Lokalny serwer HTTPS używa certyfikatu self-signed przypiętego przez fingerprint w kodzie QR. Token parowania jest jednorazowy i wygasa po 5 minutach." Foreground="#8A94A6" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                    <TextBlock Text="Serwer HTTPS i kod QR" Foreground="{DynamicResource TextPrimary}" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Lokalny serwer HTTPS używa certyfikatu self-signed przypiętego przez fingerprint w kodzie QR. Token parowania jest jednorazowy i wygasa po 5 minutach." Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                                     <Grid Margin="0,0,0,10">
                                         <Grid.ColumnDefinitions>
@@ -607,63 +584,158 @@
                                             <ColumnDefinition Width="8"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <CheckBox x:Name="ChkMobileApiEnabled" Content="Uruchamiaj serwer przy starcie" Foreground="White" VerticalAlignment="Center"/>
-                                        <TextBox x:Name="TxtMobileApiPort" Grid.Column="1" Text="8443" Background="#101726" Foreground="White" Padding="8,6" BorderBrush="#162032"/>
+                                        <CheckBox x:Name="ChkMobileApiEnabled" Content="Uruchamiaj przy starcie" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                        <TextBox x:Name="TxtMobileApiPort" Grid.Column="1" Text="8443" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" Padding="8,6" BorderBrush="{DynamicResource BorderSubtle}"/>
                                         <ui:Button Grid.Column="3" Content="Uruchom" Appearance="Secondary" Click="BtnStartMobileApi_Click" Padding="11,6"/>
                                         <ui:Button Grid.Column="5" Content="Zatrzymaj" Appearance="Secondary" Click="BtnStopMobileApi_Click" Padding="11,6"/>
                                     </Grid>
-                                    <TextBlock x:Name="TxtMobileServerStatus" Text="Zatrzymany" Foreground="#8A94A6" FontSize="11" Margin="0,0,0,12"/>
+                                    <TextBlock x:Name="TxtMobileServerStatus" Text="Zatrzymany" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,0,0,12"/>
 
-                                    <Border Background="White" BorderBrush="#162032" BorderThickness="1" CornerRadius="8" Padding="15" HorizontalAlignment="Center" Margin="0,0,0,12">
+                                    <Border Background="White" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="14" HorizontalAlignment="Center" Margin="0,0,0,12">
                                         <Image x:Name="QrImage" Width="210" Height="210"/>
                                     </Border>
 
-                                    <TextBlock x:Name="TxtQrPayloadDisplay" Text="Uruchom serwer i wygeneruj kod parowania" Foreground="#00A3FF" FontSize="11" FontWeight="Bold" TextAlignment="Center" Margin="0,0,0,5"/>
-                                    <TextBlock x:Name="TxtQrFingerprint" Text="Fingerprint certyfikatu pojawi się tutaj" Foreground="#6F7B8F" FontSize="9" FontFamily="Consolas" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                    <TextBlock x:Name="TxtQrPayloadDisplay" Text="Uruchom serwer i wygeneruj kod parowania" Foreground="{DynamicResource AccentPrimary}" FontSize="11" FontWeight="Bold" TextAlignment="Center" Margin="0,0,0,5"/>
+                                    <TextBlock x:Name="TxtQrFingerprint" Text="Fingerprint certyfikatu pojawi się tutaj" Foreground="{DynamicResource TextMuted}" FontSize="9" FontFamily="Consolas" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <ui:Button Content="Nowy kod QR" Appearance="Primary" Background="#FF5500" BorderBrush="#FF5500" Click="BtnGenerateQr_Click" Margin="0,0,10,0" Padding="14,8"/>
+                                        <ui:Button Content="Nowy kod QR" Appearance="Primary" Background="{DynamicResource AccentHover}" BorderBrush="{DynamicResource AccentPrimary}" Foreground="White" Click="BtnGenerateQr_Click" Margin="0,0,10,0" Padding="14,8"/>
                                         <ui:Button Content="Kopiuj payload JSON" Appearance="Secondary" Click="BtnCopyQrToken_Click" Padding="14,8"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
 
-                            <Border Width="420" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,20,20">
+                            <StackPanel Width="440">
+                                <!-- Kafel Diagnostyki Serwera -->
+                                <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,20,20">
+                                    <StackPanel>
+                                        <TextBlock Text="Diagnostyka lokalnego API" Foreground="{DynamicResource TextPrimary}" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                        <TextBox x:Name="TxtMobileDiagnostics" IsReadOnly="True" TextWrapping="Wrap" Background="{DynamicResource BgConsole}" Foreground="{DynamicResource AccentPrimary}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" FontFamily="Consolas" FontSize="11" Padding="12" Text="Serwer mobilny zatrzymany."/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Kafel Sparowanych Urządzeń -->
+                                <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,20,20">
+                                    <StackPanel>
+                                        <TextBlock Text="Sparowane urządzenia" Foreground="{DynamicResource TextPrimary}" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
+                                        <ItemsControl x:Name="PairedDevicesControl">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,0,8">
+                                                        <DockPanel>
+                                                            <StackPanel DockPanel.Dock="Left">
+                                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold"/>
+                                                                <TextBlock Text="{Binding LastSeenAt, StringFormat='Ostatnio: {0:g}'}" Foreground="{DynamicResource TextSecondary}" FontSize="10"/>
+                                                            </StackPanel>
+                                                            <ui:Button Content="Unieważnij" Appearance="Secondary" HorizontalAlignment="Right" Click="BtnRevokeDevice_Click" Tag="{Binding Id}" Padding="10,5"/>
+                                                        </DockPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </WrapPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- WIDOK 7: USTAWIENIA & LOGI -->
+                <Grid x:Name="ViewSettings" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,20">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="/// " Foreground="{DynamicResource AccentPrimary}" FontSize="14" FontWeight="Bold"/>
+                                <TextBlock Text="USTAWIENIA APLIKACJI &amp; LOGI API" Foreground="{DynamicResource AccentPrimary}" FontSize="13" FontWeight="Bold"/>
+                            </StackPanel>
+                            <TextBlock Text="Motyw, automatyczne odświeżanie, aktualizacje i podgląd logów zdarzeń" Foreground="{DynamicResource TextPrimary}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <WrapPanel Orientation="Horizontal">
+                            <!-- Kafel ustawień ogólnych -->
+                            <Border Width="420" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,20,20">
                                 <StackPanel>
-                                    <TextBlock Text="Sparowane urządzenia" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
-                                    <ItemsControl x:Name="PairedDevicesControl">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Border Background="#101726" BorderBrush="#162032" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,0,8">
-                                                    <DockPanel>
-                                                        <StackPanel DockPanel.Dock="Left">
-                                                            <TextBlock Text="{Binding Name}" Foreground="White" FontWeight="SemiBold"/>
-                                                            <TextBlock Text="{Binding LastSeenAt, StringFormat='Ostatnio: {0:g}'}" Foreground="#8A94A6" FontSize="10"/>
-                                                        </StackPanel>
-                                                        <ui:Button Content="Unieważnij" Appearance="Secondary" HorizontalAlignment="Right" Click="BtnRevokeDevice_Click" Tag="{Binding Id}" Padding="10,5"/>
-                                                    </DockPanel>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                    <TextBlock Text="Ustawienia Ogólne" Foreground="{DynamicResource TextPrimary}" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                                    
+                                    <TextBlock Text="Motyw aplikacji:" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,0,0,5"/>
+                                    <ComboBox x:Name="CmbAppTheme" SelectedIndex="0" HorizontalAlignment="Stretch" Margin="0,0,0,15" SelectionChanged="CmbAppTheme_SelectionChanged">
+                                        <ComboBoxItem Content="Ciemny (Dark Slate)"/>
+                                        <ComboBoxItem Content="Jasny (Light Slate)"/>
+                                    </ComboBox>
+
+                                    <TextBlock Text="Domyślny timeout SSH (sekundy):" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,0,0,5"/>
+                                    <TextBox x:Name="TxtSshTimeout" Text="15" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" Padding="10,6" Margin="0,0,0,20" BorderBrush="{DynamicResource BorderSubtle}"/>
+                                    <TextBlock Text="Automatyczne odświeżanie hostów (sekundy):" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,0,0,5"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="110"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="ChkAutoRefresh" Content="Włącz odświeżanie w tle" Foreground="{DynamicResource TextPrimary}" IsChecked="True" VerticalAlignment="Center"/>
+                                        <TextBox x:Name="TxtRefreshInterval" Grid.Column="1" Text="30" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" Padding="8,6" BorderBrush="{DynamicResource BorderSubtle}"/>
+                                    </Grid>
+                                    <CheckBox x:Name="ChkMinimizeToTray" Content="Po zamknięciu działaj w zasobniku" Foreground="{DynamicResource TextPrimary}" IsChecked="True" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="ChkStartWithWindows" Content="Uruchamiaj razem z Windows" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,15"/>
+                                    <CheckBox x:Name="ChkUpdatesOnStartup" Content="Sprawdzaj aktualizacje przy starcie" Foreground="{DynamicResource TextPrimary}" IsChecked="True" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="ChkIncludePrereleases" Content="Uwzględniaj wersje przedpremierowe" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,10"/>
+                                    <ui:Button Content="Sprawdź aktualizacje" Appearance="Secondary" HorizontalAlignment="Stretch" Padding="0,8" Click="BtnCheckForUpdates_Click" Margin="0,0,0,5"/>
+                                    <TextBlock x:Name="TxtUpdateStatus" Text="Aktualizacje: nie sprawdzono" Foreground="{DynamicResource TextMuted}" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,15"/>
+                                    <TextBlock Text="Orbit API — adres panelu:" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,0,0,5"/>
+                                    <TextBox x:Name="TxtOrbitApiUrl" Text="http://localhost:5001" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" Padding="10,6" Margin="0,0,0,10" BorderBrush="{DynamicResource BorderSubtle}"/>
+                                    <TextBlock Text="Konto Orbit — email:" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,0,0,5"/>
+                                    <TextBox x:Name="TxtOrbitEmail" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" Padding="10,6" Margin="0,0,0,10" BorderBrush="{DynamicResource BorderSubtle}"/>
+                                    <TextBlock Text="Hasło Orbit:" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,0,0,5"/>
+                                    <PasswordBox x:Name="TxtOrbitPassword" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" Padding="10,6" Margin="0,0,0,10" BorderBrush="{DynamicResource BorderSubtle}"/>
+
+                                    <TextBlock Text="Zaufany certyfikat CA (opcjonalny dla HTTPS):" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,0,0,5"/>
+                                    <Grid Margin="0,0,0,5">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtOrbitCertificatePath" IsReadOnly="True" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" Padding="8,6" Margin="0,0,6,0" BorderBrush="{DynamicResource BorderSubtle}"/>
+                                        <ui:Button Content="Wybierz CA..." Grid.Column="1" Appearance="Secondary" Click="BtnSelectOrbitCertificate_Click" Padding="10,6" Margin="0,0,6,0"/>
+                                        <ui:Button Content="Wyczyść" Grid.Column="2" Appearance="Secondary" Click="BtnClearOrbitCertificate_Click" Padding="10,6"/>
+                                    </Grid>
+                                    <TextBlock Text="Certyfikat jest weryfikowany razem z nazwą hosta; jego wybór nie wyłącza sprawdzania TLS." Foreground="{DynamicResource TextMuted}" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                    
+                                    <ui:Button Content="Zapisz Ustawienia" Appearance="Primary" Background="{DynamicResource AccentHover}" BorderBrush="{DynamicResource AccentPrimary}" Foreground="White" HorizontalAlignment="Stretch" Padding="0,10" Click="BtnSaveSettings_Click" Margin="0,0,0,10"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="10"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ui:Button Content="Eksport JSON" Grid.Column="0" Appearance="Secondary" Click="BtnExportConfiguration_Click" Padding="0,8"/>
+                                        <ui:Button Content="Import JSON" Grid.Column="2" Appearance="Secondary" Click="BtnImportConfiguration_Click" Padding="0,8"/>
+                                    </Grid>
+                                    <TextBlock Text="Eksport zawiera hosty i ustawienia, ale nigdy hasła ani tokeny." Foreground="{DynamicResource TextMuted}" FontSize="10" TextWrapping="Wrap" Margin="0,8,0,0"/>
                                 </StackPanel>
                             </Border>
 
-                            <Border Width="500" Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,20,20">
+                            <Border Width="520" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,20,20">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,10">
-                                        <TextBlock Text="Log zdarzeń i błędów" Foreground="White" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Log zdarzeń i błędów API" Foreground="{DynamicResource TextPrimary}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <ui:Button Content="Kopiuj" Appearance="Secondary" Click="BtnCopyEventLog_Click" Padding="9,5" Margin="0,0,6,0"/>
-                                            <ui:Button Content="Wyczyść" Appearance="Secondary" Click="BtnClearEventLog_Click" Padding="9,5"/>
+                                            <ui:Button Content="Kopiuj / Eksport" Appearance="Secondary" Click="BtnCopyEventLog_Click" Padding="10,5" Margin="0,0,6,0"/>
+                                            <ui:Button Content="Wyczyść" Appearance="Secondary" Click="BtnClearEventLog_Click" Padding="10,5"/>
                                         </StackPanel>
                                     </DockPanel>
-                                    <ListBox x:Name="EventLogControl" Height="240" Background="#06090E" BorderBrush="#162032" Foreground="#A7B1C2">
+                                    <ListBox x:Name="EventLogControl" Height="420" Background="{DynamicResource BgConsole}" BorderBrush="{DynamicResource BorderSubtle}" Foreground="{DynamicResource TextSecondary}">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
                                                 <DockPanel Margin="0,2">
-                                                    <TextBlock Text="{Binding TimeText}" Foreground="#6F7B8F" FontFamily="Consolas" Margin="0,0,8,0"/>
-                                                    <TextBlock Text="{Binding Level}" Foreground="#FF5500" FontFamily="Consolas" Width="48"/>
+                                                    <TextBlock Text="{Binding TimeText}" Foreground="{DynamicResource TextMuted}" FontFamily="Consolas" Margin="0,0,8,0"/>
+                                                    <TextBlock Text="{Binding Level}" Foreground="{DynamicResource AccentPrimary}" FontFamily="Consolas" Width="48"/>
                                                     <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontFamily="Consolas"/>
                                                 </DockPanel>
                                             </DataTemplate>
@@ -677,28 +749,28 @@
 
                 <!-- WIDOK 7: KONTAKT -->
                 <Grid x:Name="ViewContact" Visibility="Collapsed">
-                    <Border Background="#0A0F18" BorderBrush="#162032" BorderThickness="1" CornerRadius="12" Padding="30" HorizontalAlignment="Left" Width="600">
+                    <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="30" HorizontalAlignment="Left" Width="600">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                                <TextBlock Text="/// " Foreground="#FF5500" FontSize="16" FontWeight="Bold"/>
-                                <TextBlock Text="KONTAKT &amp; DEVLABSTUDY" Foreground="White" FontSize="18" FontWeight="Bold"/>
+                                <TextBlock Text="/// " Foreground="{DynamicResource AccentPrimary}" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock Text="KONTAKT &amp; DEVLABSTUDY" Foreground="{DynamicResource TextPrimary}" FontSize="18" FontWeight="Bold"/>
                             </StackPanel>
 
-                            <TextBlock Text="Kliknij w adres e-mail, aby otworzyć domyślny klient poczty:" Foreground="#8A94A6" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,20"/>
+                            <TextBlock Text="Kliknij w adres e-mail, aby otworzyć domyślny klient poczty:" Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,20"/>
 
                             <StackPanel Margin="0,0,0,25">
-                                <TextBlock Text="Główny kontakt:" Foreground="#8A94A6" FontSize="11"/>
-                                <TextBox Text="devlabstudy@devlabstudy.ovh" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="#00A3FF" FontSize="14" FontWeight="SemiBold" Cursor="Hand" PreviewMouseDown="Email_Click" Margin="0,0,0,10"/>
+                                <TextBlock Text="Główny kontakt:" Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                                <TextBox Text="devlabstudy@devlabstudy.ovh" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AccentPrimary}" FontSize="14" FontWeight="SemiBold" Cursor="Hand" PreviewMouseDown="Email_Click" Margin="0,0,0,10"/>
 
-                                <TextBlock Text="Wsparcie techniczne:" Foreground="#8A94A6" FontSize="11"/>
-                                <TextBox Text="support@devlabstudy.ovh" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="#00A3FF" FontSize="14" FontWeight="SemiBold" Cursor="Hand" PreviewMouseDown="Email_Click" Margin="0,0,0,10"/>
+                                <TextBlock Text="Wsparcie techniczne:" Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                                <TextBox Text="support@devlabstudy.ovh" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AccentPrimary}" FontSize="14" FontWeight="SemiBold" Cursor="Hand" PreviewMouseDown="Email_Click" Margin="0,0,0,10"/>
 
-                                <TextBlock Text="Społeczność &amp; Widzowie:" Foreground="#8A94A6" FontSize="11"/>
-                                <TextBox Text="widzowie@devlabstudy.ovh" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="#00A3FF" FontSize="14" FontWeight="SemiBold" Cursor="Hand" PreviewMouseDown="Email_Click"/>
+                                <TextBlock Text="Społeczność &amp; Widzowie:" Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                                <TextBox Text="widzowie@devlabstudy.ovh" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AccentPrimary}" FontSize="14" FontWeight="SemiBold" Cursor="Hand" PreviewMouseDown="Email_Click"/>
                             </StackPanel>
 
-                            <Border Height="1" Background="#162032" Margin="0,0,0,20"/>
-                            <ui:Button Content="Przejdź na devlabstudy.ovh ↗" Appearance="Primary" Background="#FF5500" BorderBrush="#FF5500" HorizontalAlignment="Stretch" Click="OpenDevLabWeb_Click" Padding="0,12"/>
+                            <Border Height="1" Background="{DynamicResource BorderSubtle}" Margin="0,0,0,20"/>
+                            <ui:Button Content="Przejdź na devlabstudy.ovh ↗" Appearance="Primary" Background="{DynamicResource AccentHover}" BorderBrush="{DynamicResource AccentPrimary}" Foreground="White" HorizontalAlignment="Stretch" Click="OpenDevLabWeb_Click" Padding="0,12"/>
                         </StackPanel>
                     </Border>
                 </Grid>
