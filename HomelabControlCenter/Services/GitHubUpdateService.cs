@@ -29,7 +29,9 @@ public sealed class GitHubUpdateService : IDisposable
             Timeout = TimeSpan.FromSeconds(20)
         };
         _httpClient.DefaultRequestHeaders.UserAgent.Add(
-            new ProductInfoHeaderValue("HomelabControlCenter", "1.1.1"));
+            new ProductInfoHeaderValue(
+                "HomelabControlCenter",
+                $"{CurrentVersion.Major}.{CurrentVersion.Minor}.{Math.Max(0, CurrentVersion.Build)}"));
         _httpClient.DefaultRequestHeaders.Accept.Add(
             new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         _httpClient.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
