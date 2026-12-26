@@ -97,7 +97,19 @@ HomelabControlCenter\bin\Release\net10.0-windows\win-x64\publish
 .\build-installer.ps1
 ```
 
-Skrypt publikuje Release `win-x64`, znajduje `ISCC.exe` w `PATH` i typowych folderach Inno Setup oraz kompiluje `artifacts\installer\HomelabControlCenter-v1.1.1-win-x64-Setup.exe`. Definicja instalatora znajduje się w `installer\HomelabControlCenter.iss`. Instalacja tworzy wpis w **Aplikacje**, skrót w Menu Start, opcjonalny skrót na Pulpicie i deinstalator `unins000.exe`.
+Skrypt publikuje Release `win-x64`, znajduje `ISCC.exe` w `PATH` i typowych folderach Inno Setup oraz kompiluje `artifacts\installer\HomelabControlCenter-v<wersja>-win-x64-Setup.exe` (wersja odczytywana automatycznie z `HomelabControlCenter.csproj`). Definicja instalatora znajduje się w `installer\HomelabControlCenter.iss`. Instalacja tworzy wpis w **Aplikacje**, skrót w Menu Start, opcjonalny skrót na Pulpicie i deinstalator `unins000.exe`.
+
+### Podpisywanie kodu i Windows SmartScreen
+
+Publiczne instalatory `win-x64` budowane w GitHub Actions **nie posiadają komercyjnego certyfikatu Code Signing (OV/EV)** — nie ma skonfigurowanego kroku `signtool` ani certyfikatu PFX w sekretach repozytorium. Z tego powodu przy pierwszym uruchomieniu system Windows wyświetli niebieskie okno **SmartScreen** („System Windows ochronił ten komputer”):
+
+1. Zweryfikuj sumę SHA-256 pobranego instalatora względem pliku `SHA256SUMS.txt` z tego samego wydania:
+   ```powershell
+   Get-FileHash .\HomelabControlCenter-v1.2.0-win-x64-Setup.exe -Algorithm SHA256
+   ```
+2. Jeśli hash się zgadza, kliknij **Więcej informacji → Uruchom mimo to**.
+
+> **Uwaga o self-sign:** podpisanie instalatora certyfikatem *self-signed* **nie** usuwa ostrzeżenia SmartScreen u innych użytkowników — taki certyfikat usuwa ostrzeżenie wyłącznie na komputerze, na którym jego publiczny klucz `.cer` został ręcznie zaimportowany do zaufanego magazynu (`Cert:\LocalMachine\Root` lub `Cert:\CurrentUser\Root`).
 
 ## Aplikacja mobilna
 
